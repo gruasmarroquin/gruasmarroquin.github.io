@@ -1,0 +1,15 @@
+{
+  "name": "Vehículos · Grúas Marroquín",
+  "short_name": "Vehículos GM",
+  "description": "Vehículos, repostajes y mantenimiento de Grúas Marroquín",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F4F5F7",
+  "theme_color": "#1F2933",
+  "lang": "es",
+  "icons": [
+    {"src": "icono-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icono-512.png", "sizes": "512x512", "type": "image/png"}
+  ]
+}

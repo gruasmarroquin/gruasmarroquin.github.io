@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grúas Marroquín · Vehículos</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icono-192.png">
+<meta name="theme-color" content="#1F2933">
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<style>
+  :root {
+    --oscuro: #1F2933; --naranja: #F5A623; --fondo: #F4F5F7; --gris: #52606D; --gris-claro: #9AA5B1;
+    --borde: #D9DEE3; --blanco: #fff; --rojo: #C62828; --azul: #1F5FBF; --verde: #1E7B45; --ambar: #B26A00;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; background: var(--fondo); color: var(--oscuro); font-size: 15px; }
+  header { background: var(--oscuro); color: #fff; display: flex; align-items: center; gap: 24px; padding: 0 28px; height: 64px; position: sticky; top: 0; z-index: 10; }
+  header img { height: 36px; }
+  nav { display: flex; gap: 4px; flex: 1; }
+  nav button { background: none; border: 0; color: #C9D1D9; font: inherit; font-weight: 600; padding: 10px 14px; border-radius: 8px; cursor: pointer; }
+  nav button:hover { background: rgba(255,255,255,.08); color: #fff; }
+  nav button.activo { background: var(--naranja); color: var(--oscuro); }
+  .cuenta { font-size: 13px; color: #C9D1D9; text-align: right; }
+  .cuenta button { margin-left: 8px; }
+  main { max-width: 1240px; margin: 0 auto; padding: 28px; }
+  h1 { font-size: 24px; margin: 0 0 4px; }
+  h2 { font-size: 18px; margin: 28px 0 12px; }
+  .sub { color: var(--gris); margin: 0 0 20px; }
+  .btn { background: var(--naranja); color: var(--oscuro); border: 0; border-radius: 10px; padding: 10px 18px; font: inherit; font-weight: 700; cursor: pointer; }
+  .btn:hover { filter: brightness(.95); }
+  .btn.borde { background: #fff; border: 1.5px solid var(--borde); font-weight: 600; }
+  .btn.peligro { background: #fff; color: var(--rojo); border: 1.5px solid #F0C4C4; }
+  .btn.peq { padding: 6px 12px; font-size: 13px; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .tarjeta { background: #fff; border: 1px solid var(--borde); border-radius: 14px; padding: 18px; }
+  .rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+  .veh { cursor: pointer; padding: 0; overflow: hidden; transition: box-shadow .15s; }
+  .veh:hover { box-shadow: 0 6px 20px rgba(31,41,51,.12); }
+  .veh .foto { aspect-ratio: 4 / 3; background: #E6E9ED center / cover no-repeat; display: flex; align-items: center; justify-content: center; color: var(--gris-claro); font-size: 13px; }
+  .veh .datos { padding: 14px 16px; }
+  .veh .nombre { font-weight: 700; font-size: 17px; }
+  .mat { display: inline-block; font-family: Consolas, monospace; font-weight: 700; background: #fff; border: 1.5px solid var(--oscuro); border-radius: 5px; padding: 1px 7px; font-size: 13px; letter-spacing: .5px; }
+  .linea { color: var(--gris); font-size: 13px; margin-top: 6px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .chip { font-size: 12px; font-weight: 700; border-radius: 20px; padding: 3px 10px; }
+  .n0 { background: #E8F5EC; color: var(--verde); } .n1 { background: #FFF4DE; color: var(--ambar); } .n2 { background: #FDE8E8; color: var(--rojo); }
+  table { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid var(--borde); border-radius: 14px; overflow: hidden; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid #EEF0F2; font-size: 14px; }
+  th { background: #F8F9FA; color: var(--gris); font-size: 12px; text-transform: uppercase; letter-spacing: .4px; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  tr.click { cursor: pointer; } tr.click:hover td { background: #FFFAF0; }
+  tr.gasolinera td.dato { color: var(--rojo); font-weight: 700; } tr.papel td.dato { color: var(--azul); font-weight: 700; }
+  .filtros { display: flex; gap: 12px; align-items: center; margin-bottom: 14px; flex-wrap: wrap; }
+  select, input, textarea { font: inherit; padding: 9px 11px; border: 1.5px solid var(--borde); border-radius: 9px; background: #fff; color: var(--oscuro); }
+  select:focus, input:focus, textarea:focus { outline: 2px solid var(--naranja); border-color: var(--naranja); }
+  label { display: block; font-size: 13px; font-weight: 600; color: var(--gris); margin: 14px 0 5px; }
+  .leyenda { font-size: 13px; color: var(--gris); margin-top: 10px; }
+  .leyenda b.r { color: var(--rojo); } .leyenda b.a { color: var(--azul); }
+  .aviso { display: flex; gap: 14px; align-items: center; padding: 14px 16px; border-radius: 12px; background: #fff; border: 1px solid var(--borde); margin-bottom: 10px; }
+  .aviso .punto { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+  .aviso.n1 .punto { background: var(--naranja); } .aviso.n2 .punto { background: var(--rojo); }
+  .aviso .que { font-weight: 700; } .aviso .det { color: var(--gris); font-size: 13px; }
+  .aviso .res { margin-left: auto; font-weight: 700; white-space: nowrap; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin-bottom: 8px; }
+  .kpi .v { font-size: 26px; font-weight: 800; } .kpi .t { color: var(--gris); font-size: 13px; }
+  .ficha-cab { display: grid; grid-template-columns: 320px 1fr; gap: 24px; align-items: start; }
+  .ficha-cab .foto { aspect-ratio: 4 / 3; border-radius: 14px; background: #E6E9ED center / cover no-repeat; }
+  .dos { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .modal-fondo { position: fixed; inset: 0; background: rgba(31,41,51,.45); display: flex; align-items: center; justify-content: center; z-index: 50; }
+  .modal { background: #fff; border-radius: 16px; padding: 24px; width: min(560px, 94vw); max-height: 90vh; overflow: auto; }
+  .modal h3 { margin: 0 0 6px; font-size: 19px; }
+  .modal .acciones { display: flex; gap: 10px; justify-content: flex-end; margin-top: 22px; }
+  .modal .acciones .izq { margin-right: auto; }
+  .fila2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .tipos { display: flex; flex-wrap: wrap; gap: 8px; }
+  .tipos button { border: 1.5px solid var(--borde); background: #fff; border-radius: 20px; padding: 7px 14px; font: inherit; font-weight: 600; cursor: pointer; }
+  .tipos button.sel { background: var(--naranja); border-color: var(--naranja); }
+  .nota { font-size: 13px; color: var(--gris); margin-top: 6px; }
+  .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: var(--oscuro); color: #fff; padding: 12px 20px; border-radius: 10px; font-weight: 600; z-index: 60; }
+  .vacio { color: var(--gris); padding: 30px; text-align: center; }
+  .portada { max-width: 520px; margin: 80px auto; text-align: center; }
+  .portada img { width: 120px; border-radius: 26px; }
+  .error { color: var(--rojo); font-weight: 600; }
+  .volver { background: none; border: 0; color: var(--gris); font: inherit; font-weight: 600; cursor: pointer; padding: 0; margin-bottom: 12px; }
+  @media (max-width: 900px) { .ficha-cab, .dos { grid-template-columns: 1fr; } nav button { padding: 8px 8px; } }
+</style>
+</head>
+<body>
+<header>
+  <img src="logo.png" alt="Grúas Marroquín">
+  <nav id="nav"></nav>
+  <div class="cuenta" id="cuenta"></div>
+</header>
+<main id="main"></main>
+
+<script>
+"use strict";
+// ---------- Configuración ----------
+// ID de cliente OAuth «Aplicación web» del proyecto «Tickets Grua» en Google Cloud.
+const CLIENT_ID = "563145839811-gbn585q7ijbpaqcnmiro5g2n7mqrj0pq.apps.googleusercontent.com";
+const SCOPES = "https://www.googleapis.com/auth/spreadsheets https://www.googleapis.com/auth/gmail.send openid email";
+const HOJA_POR_DEFECTO = "11jolBA5UeuEvf7At4yEg3teBgVdu3ZaaAMI9XLGFOMI";
+const EVERNOTE_POR_DEFECTO = "fertamarsl.e1fd50a@m.evernote.com";
+const LIBRETA_MANT = "Mantenimiento camiones";
+const MARGEN = 0.15, KM_AVISO_ACEITE = 1500;
+const TIPOS = ["Aceite", "Ruedas", "Avería", "ITV", "Tacógrafo", "Seguro", "Otro"];
+
+const cfg = {
+  get(k, d) { try { return localStorage.getItem("gm_" + k) || d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem("gm_" + k, v); } catch (e) {} }
+};
+let token = null, tokenHasta = 0, correo = "", tokenClient = null, pendienteToken = null;
+let datos = null, vista = "inicio", vehiculoSel = null;
+
+// ---------- Utilidades ----------
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function aNumero(v) {
+  if (typeof v === "number") return v;
+  let t = String(v ?? "").trim().replace(/\s/g, "").replace("€", "");
+  if (!t) return 0;
+  if (t.includes(",")) t = t.replace(/\./g, "").replace(",", ".");
+  else if (/^\d{1,3}(\.\d{3})+$/.test(t)) t = t.replace(/\./g, "");
+  const n = parseFloat(t); return isNaN(n) ? 0 : n;
+}
+const dec = (v, d) => Number(v).toLocaleString("es-ES", { minimumFractionDigits: d, maximumFractionDigits: d });
+const km = v => Number(v).toLocaleString("es-ES", { maximumFractionDigits: 0 });
+function fechaMs(f) {
+  const p = String(f || "").trim().split("/"); if (p.length !== 3) return -1;
+  const y = +(p[2].length === 2 ? "20" + p[2] : p[2]), m = +p[1], d = +p[0];
+  if (!y || !m || !d) return -1; return new Date(y, m - 1, d).getTime();
+}
+function fechaValida(f) { return /^\d{2}\/\d{2}\/\d{4}$/.test(String(f || "").trim()) && fechaMs(f) > 0; }
+function hoy() { const d = new Date(); return String(d.getDate()).padStart(2, "0") + "/" + String(d.getMonth() + 1).padStart(2, "0") + "/" + d.getFullYear(); }
+function diasHasta(f) { if (!fechaValida(f)) return null; const h = fechaMs(hoy()); return Math.round((fechaMs(f) - h) / 86400000); }
+const deInputFecha = v => v ? v.split("-").reverse().join("/") : "";
+const aInputFecha = f => fechaValida(f) ? f.split("/").reverse().join("-") : "";
+function toast(t) { const d = document.createElement("div"); d.className = "toast"; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 3500); }
+const fotoOk = b => typeof b === "string" && b.length > 100 && /^[A-Za-z0-9+/=]+$/.test(b);
+
+// ---------- Google: sesión ----------
+function iniciarGoogle() {
+  if (!window.google || !google.accounts) { setTimeout(iniciarGoogle, 300); return; }
+  tokenClient = google.accounts.oauth2.initTokenClient({
+    client_id: CLIENT_ID, scope: SCOPES,
+    error_callback: e => { pendienteToken && pendienteToken.rej(new Error(e.type || "sin sesión")); pendienteToken = null; },
+    callback: r => {
+      if (r.error) { pendienteToken && pendienteToken.rej(new Error(r.error)); pendienteToken = null; return; }
+      token = r.access_token; tokenHasta = Date.now() + (r.expires_in - 60) * 1000;
+      cfg.set("conectado", "1");
+      pendienteToken && pendienteToken.res(token); pendienteToken = null;
+    }
+  });
+  pintarCuenta();
+  if (cfg.get("conectado") === "1") conectar(true);
+  else pintar();
+}
+function pedirToken(silencioso) {
+  return new Promise((res, rej) => {
+    pendienteToken = { res, rej };
+    tokenClient.requestAccessToken({ prompt: silencioso ? "" : "consent", login_hint: cfg.get("correo", "") || undefined });
+  });
+}
+async function conectar(silencioso) {
+  try {
+    await pedirToken(silencioso);
+    const u = await (await fetch("https://www.googleapis.com/oauth2/v3/userinfo", { headers: { Authorization: "Bearer " + token } })).json();
+    correo = u.email || ""; cfg.set("correo", correo);
+    pintarCuenta();
+    await cargar();
+  } catch (e) { pintarCuenta(); pintar(); }
+}
+function pintarCuenta() {
+  const c = $("#cuenta");
+  if (token) c.innerHTML = esc(cfg.get("nombre", "")) + "<br>" + esc(correo) + ' <button class="btn borde peq" onclick="cargar()">Actualizar</button>';
+  else c.innerHTML = '<button class="btn peq" onclick="conectar(false)">Conectar con Google</button>';
+}
+async function api(url, opciones = {}) {
+  if (!token || Date.now() > tokenHasta) await pedirToken(true);
+  const r = await fetch(url, { ...opciones, headers: { Authorization: "Bearer " + token, "Content-Type": "application/json", ...(opciones.headers || {}) } });
+  if (r.status === 401) { token = null; throw new Error("La sesión de Google ha caducado. Pulsa «Conectar con Google»."); }
+  if (!r.ok) { let m = r.status + ""; try { m = (await r.json()).error.message; } catch (e) {} throw new Error(m); }
+  return r.status === 204 ? null : r.json();
+}
+const HOJA = () => "https://sheets.googleapis.com/v4/spreadsheets/" + cfg.get("hoja", HOJA_POR_DEFECTO);
+const poner = (rango, fila) => api(HOJA() + "/values/" + encodeURIComponent(rango) + "?valueInputOption=RAW", { method: "PUT", body: JSON.stringify({ values: [fila] }) });
+const anadir = (pestana, fila) => api(HOJA() + "/values/" + encodeURIComponent(pestana + "!A1") + ":append?valueInputOption=RAW&insertDataOption=INSERT_ROWS", { method: "POST", body: JSON.stringify({ values: [fila] }) });
+
+// ---------- Datos (igual que en la app del móvil) ----------
+async function cargar() {
+  $("#main").innerHTML = '<p class="vacio">Leyendo la hoja compartida…</p>';
+  try {
+    const rangos = ["Camiones!A2:L", "Precios!A2:C", "Repostajes!A2:L", "Mantenimiento!A2:I", "Config!A1:B1"];
+    const j = await api(HOJA() + "/values:batchGet?valueRenderOption=UNFORMATTED_VALUE&" + rangos.map(r => "ranges=" + encodeURIComponent(r)).join("&"));
+    const v = i => (j.valueRanges[i] && j.valueRanges[i].values) || [];
+    const t = (f, i) => String(f[i] ?? "").trim();
+    const d = { camiones: [], precios: [], repostajes: [], mant: [], admin: "" };
+    v(0).forEach((f, i) => { if (!t(f, 0)) return; d.camiones.push({ fila: i + 2, id: t(f, 0), matricula: t(f, 1), apodo: t(f, 2), taco: t(f, 3).toUpperCase() === "SI",
+      itv: t(f, 4), tacoFecha: t(f, 5), aceiteProx: aNumero(f[6]), activo: t(f, 7).toUpperCase() !== "NO", seguro: t(f, 8), seguroCia: t(f, 9), poliza: t(f, 10), foto: t(f, 11) }); });
+    v(1).forEach(f => d.precios.push({ fecha: t(f, 0), precio: aNumero(f[1]), quien: t(f, 2) }));
+    v(2).forEach((f, i) => { if (!t(f, 1)) return; d.repostajes.push({ fila: i + 2, fecha: t(f, 0), camionId: t(f, 1), km: aNumero(f[4]), litros: aNumero(f[5]),
+      precio: aNumero(f[6]), importe: aNumero(f[7]), origen: t(f, 8), quien: t(f, 9), consumo: aNumero(f[10]), lleno: t(f, 11).toUpperCase() !== "NO" }); });
+    v(3).forEach((f, i) => { if (!t(f, 1)) return; d.mant.push({ fila: i + 2, fecha: t(f, 0), camionId: t(f, 1), tipo: t(f, 3), km: aNumero(f[4]), desc: t(f, 5), coste: aNumero(f[6]), quien: t(f, 7), dato: t(f, 8) }); });
+    const c = v(4)[0]; if (c) d.admin = t(c, 1);
+    datos = d;
+    pintar();
+  } catch (e) {
+    $("#main").innerHTML = '<div class="portada"><p class="error">No se ha podido leer la hoja: ' + esc(e.message) + '</p><p>Revisa el enlace de la hoja en Ajustes.</p><button class="btn" onclick="ir(\'ajustes\')">Ajustes</button></div>';
+  }
+}
+const nombreV = c => c.apodo || c.matricula;
+const camion = id => datos.camiones.find(c => c.id === id);
+const activos = () => datos.camiones.filter(c => c.activo);
+const esPapel = r => r.origen.startsWith("Papel"), esGasolinera = r => r.origen.includes("Gasolinera");
+function despues(a, b) {
+  const ta = fechaMs(a.fecha), tb = fechaMs(b.fecha);
+  if (ta !== tb) return ta > tb;
+  if (a.km > 0 && b.km > 0 && a.km !== b.km) return a.km > b.km;
+  return a.fila > b.fila;
+}
+const ordenar = l => l.sort((a, b) => despues(a, b) ? -1 : despues(b, a) ? 1 : 0);
+const repostajesDe = id => ordenar(datos.repostajes.filter(r => r.camionId === id));
+function kmActual(id) {
+  let k = 0; datos.repostajes.forEach(r => { if (r.camionId === id) k = Math.max(k, r.km); });
+  datos.mant.forEach(m => { if (m.camionId === id) k = Math.max(k, m.km); }); return k;
+}
+function consumoMedio(id, desde) {
+  const l = repostajesDe(id).reverse();
+  let primero = null, ultimo = null, tot = 0, pend = 0;
+  for (const r of l) {
+    if (desde > 0) { const t = fechaMs(r.fecha); if (t >= 0 && t < desde) continue; }
+    if (!primero) { if (r.lleno && r.km > 0) primero = r; continue; }
+    pend += r.litros;
+    if (r.lleno && r.km > primero.km) { tot += pend; pend = 0; ultimo = r; }
+  }
+  if (!ultimo || ultimo.km <= primero.km) return 0;
+  return tot / (ultimo.km - primero.km) * 100;
+}
+function gastoMes(id) {
+  const d = new Date(); const desde = new Date(d.getFullYear(), d.getMonth(), 1).getTime();
+  let l = 0, e = 0;
+  datos.repostajes.forEach(r => { if (r.camionId !== id || fechaMs(r.fecha) < desde) return; l += r.litros; e += r.importe > 0 ? r.importe : r.litros * r.precio; });
+  return [l, e];
+}
+function avisoFecha(que, f) {
+  const dias = diasHasta(f);
+  if (dias === null) return { titulo: que, detalle: "Sin fecha de caducidad apuntada", resumen: "", nivel: -1 };
+  return { titulo: que, detalle: "Caduca el " + f, resumen: dias > 1 ? "faltan " + dias + " días" : dias === 1 ? "caduca mañana" : dias === 0 ? "caduca hoy" : "caducada",
+    nivel: dias <= 7 ? 2 : dias <= 30 ? 1 : 0, dias };
+}
+function avisos(c) {
+  const r = [];
+  if (c.aceiteProx > 0) {
+    const falta = c.aceiteProx - kmActual(c.id);
+    r.push({ titulo: "Cambio de aceite", detalle: "Toca a los " + km(c.aceiteProx) + " km", resumen: falta > 0 ? "faltan " + km(falta) + " km" : "pasado " + km(-falta) + " km",
+      nivel: falta <= 0 ? 2 : falta <= KM_AVISO_ACEITE ? 1 : 0 });
+  }
+  if (c.taco) r.push(avisoFecha("Tacógrafo", c.tacoFecha));
+  r.push(avisoFecha("ITV", c.itv));
+  const s = avisoFecha("Seguro", c.seguro);
+  const extra = [c.seguroCia, c.poliza ? "póliza " + c.poliza : ""].filter(Boolean).join(" · ");
+  if (extra) s.detalle += " · " + extra;
+  r.push(s);
+  return r;
+}
+function precioActual() { const p = datos.precios.filter(x => x.precio > 0); return p.length ? p[p.length - 1] : null; }
+
+// ---------- Pantallas ----------
+const SECCIONES = [["inicio", "Avisos"], ["vehiculos", "Vehículos"], ["repostajes", "Repostajes"], ["mant", "Mantenimiento"], ["ajustes", "Ajustes"]];
+function ir(v, id) { vista = v; vehiculoSel = id || null; pintar(); window.scrollTo(0, 0); }
+function pintar() {
+  $("#nav").innerHTML = SECCIONES.map(([k, t]) => `<button class="${vista === k || (vista === "ficha" && k === "vehiculos") ? "activo" : ""}" onclick="ir('${k}')">${t}</button>`).join("");
+  const m = $("#main");
+  if (vista === "ajustes") return m.innerHTML = pAjustes();
+  if (!cfg.get("nombre")) { vista = "ajustes"; return m.innerHTML = pAjustes(true); }
+  if (!token) return m.innerHTML = `<div class="portada"><img src="icono-192.png" alt=""><h1>Vehículos · Grúas Marroquín</h1>
+      <p class="sub">Consulta los vehículos, los repostajes y el mantenimiento, y apunta mantenimientos desde el ordenador. Usa la misma hoja que la app del móvil.</p>
+      <button class="btn" onclick="conectar(false)">Conectar con Google</button></div>`;
+  if (!datos) return;
+  m.innerHTML = vista === "inicio" ? pInicio() : vista === "vehiculos" ? pVehiculos() : vista === "ficha" ? pFicha(vehiculoSel)
+    : vista === "repostajes" ? pRepostajes() : vista === "mant" ? pMant() : "";
+}
+function chipsAvisos(c) {
+  return avisos(c).filter(a => a.nivel >= 1).map(a => `<span class="chip n${a.nivel}">${esc(a.titulo)}: ${esc(a.resumen)}</span>`).join("");
+}
+function pInicio() {
+  const lista = [];
+  activos().forEach(c => avisos(c).forEach(a => { if (a.nivel >= 1) lista.push({ c, a }); }));
+  lista.sort((x, y) => y.a.nivel - x.a.nivel);
+  const p = precioActual();
+  let tl = 0, te = 0; activos().forEach(c => { const g = gastoMes(c.id); tl += g[0]; te += g[1]; });
+  return `<h1>Avisos</h1><p class="sub">ITV, tacógrafo, seguro y cambio de aceite de todos los vehículos.</p>
+    <div class="kpis">
+      <div class="tarjeta kpi"><div class="v">${activos().length}</div><div class="t">vehículos</div></div>
+      <div class="tarjeta kpi"><div class="v">${p ? dec(p.precio, 3) + " €" : "–"}</div><div class="t">precio del litro${p ? " · desde " + esc(p.fecha) : ""}</div></div>
+      <div class="tarjeta kpi"><div class="v">${km(tl)} L</div><div class="t">gasoil este mes · ${dec(te, 2)} €</div></div>
+      <div class="tarjeta kpi"><div class="v" style="color:${lista.some(x => x.a.nivel === 2) ? "var(--rojo)" : "inherit"}">${lista.length}</div><div class="t">avisos pendientes</div></div>
+    </div>
+    <h2>Pendiente</h2>
+    ${lista.length ? lista.map(({ c, a }) => `<div class="aviso n${a.nivel}"><span class="punto"></span><div><div class="que">${esc(a.titulo)} · ${esc(nombreV(c))} <span class="mat">${esc(c.matricula)}</span></div><div class="det">${esc(a.detalle)}</div></div><div class="res" style="color:${a.nivel === 2 ? "var(--rojo)" : "var(--ambar)"}">${esc(a.resumen)}</div></div>`).join("")
+      : '<div class="tarjeta vacio">Todo al día. No hay nada que caduque en los próximos 30 días.</div>'}
+    <h2>Sin fecha apuntada</h2>
+    <div class="tarjeta">${activos().map(c => { const f = avisos(c).filter(a => a.nivel === -1).map(a => a.titulo); return f.length ? `<div class="linea"><b>${esc(nombreV(c))}</b>: ${esc(f.join(", "))}</div>` : ""; }).join("") || '<div class="linea">Todas las fechas están apuntadas.</div>'}</div>`;
+}
+function pVehiculos() {
+  return `<h1>Vehículos</h1><p class="sub">Toca un vehículo para ver su ficha: consumos, repostajes, mantenimiento y avisos.</p>
+    <div class="rejilla">${activos().map(c => {
+      const m = consumoMedio(c.id, 0), u = repostajesDe(c.id).find(r => r.km > 0);
+      return `<div class="tarjeta veh" onclick="ir('ficha','${esc(c.id)}')">
+        <div class="foto" style="${fotoOk(c.foto) ? `background-image:url(data:image/jpeg;base64,${c.foto})` : ""}">${fotoOk(c.foto) ? "" : "Sin foto"}</div>
+        <div class="datos"><div class="nombre">${esc(nombreV(c))}</div><div style="margin-top:6px"><span class="mat">${esc(c.matricula)}</span></div>
+          <div class="linea">${m > 0 ? "Consumo medio <b>" + dec(m, 1) + " L/100 km</b>" : "Sin consumo calculado"}</div>
+          <div class="linea">${kmActual(c.id) > 0 ? km(kmActual(c.id)) + " km" : ""}${u ? " · último repostaje " + esc(u.fecha) : ""}</div>
+          <div class="chips">${chipsAvisos(c)}</div></div></div>`; }).join("")}</div>`;
+}
+function filaRepostaje(r, conVehiculo) {
+  const c = camion(r.camionId); const cls = esPapel(r) ? "papel" : esGasolinera(r) ? "gasolinera" : "";
+  return `<tr class="click ${cls}" onclick="editarRepostaje(${r.fila})"><td>${esc(r.fecha)}</td>${conVehiculo ? `<td>${esc(c ? nombreV(c) : r.camionId)}</td>` : ""}
+    <td class="num">${r.km > 0 ? km(r.km) : "–"}</td><td class="num dato">${dec(r.litros, 2)}${r.lleno ? "" : " <span style='font-weight:400;color:var(--gris)'>(no lleno)</span>"}</td>
+    <td class="num">${r.precio > 0 ? dec(r.precio, 3) : "–"}</td><td class="num">${r.importe > 0 ? dec(r.importe, 2) : r.precio > 0 ? dec(r.litros * r.precio, 2) : "–"}</td>
+    <td class="num">${r.consumo > 0 ? dec(r.consumo, 1) : "–"}</td><td>${esc(r.origen)}</td><td>${esc(r.quien)}</td></tr>`;
+}
+const cabRepostajes = v => `<tr><th>Fecha</th>${v ? "<th>Vehículo</th>" : ""}<th class="num">Km</th><th class="num">Litros</th><th class="num">€/L</th><th class="num">Importe €</th><th class="num">L/100</th><th>Origen</th><th>Quién</th></tr>`;
+const leyenda = '<div class="leyenda"><b class="r">Rojo</b>: gasolinera · <b class="a">Azul</b>: repostajes sin apuntar sumados · Negro: depósito. Pulsa una fila para corregirla o borrarla.</div>';
+function filaMant(m, conVehiculo) {
+  const c = camion(m.camionId);
+  return `<tr><td>${esc(m.fecha)}</td>${conVehiculo ? `<td>${esc(c ? nombreV(c) : m.camionId)}</td>` : ""}<td><b>${esc(m.tipo)}</b></td><td>${esc(m.desc)}</td>
+    <td class="num">${m.km > 0 ? km(m.km) : "–"}</td><td class="num">${m.coste > 0 ? dec(m.coste, 2) : "–"}</td><td>${esc(m.dato)}</td><td>${esc(m.quien)}</td></tr>`;
+}
+const cabMant = v => `<tr><th>Fecha</th>${v ? "<th>Vehículo</th>" : ""}<th>Qué</th><th>Descripción</th><th class="num">Km</th><th class="num">Coste €</th><th>Próximo / caduca</th><th>Quién</th></tr>`;
+function mantDe(id) { return datos.mant.filter(m => !id || m.camionId === id).sort((a, b) => fechaMs(b.fecha) - fechaMs(a.fecha) || b.fila - a.fila); }
+function pFicha(id) {
+  const c = camion(id); if (!c) return pVehiculos();
+  const tot = consumoMedio(id, 0), anio = consumoMedio(id, Date.now() - 365 * 86400000), mes = gastoMes(id);
+  const reps = repostajesDe(id), ms = mantDe(id);
+  return `<button class="volver" onclick="ir('vehiculos')">← Vehículos</button>
+    <div class="ficha-cab"><div class="foto" style="${fotoOk(c.foto) ? `background-image:url(data:image/jpeg;base64,${c.foto})` : ""}"></div>
+      <div><h1>${esc(nombreV(c))}</h1><p style="margin:6px 0 16px"><span class="mat">${esc(c.matricula)}</span>${c.taco ? ' <span class="chip n0">Con tacógrafo</span>' : ""}</p>
+        <div class="kpis">
+          <div class="tarjeta kpi"><div class="v">${tot > 0 ? dec(tot, 1) : "–"}</div><div class="t">L/100 km de media</div></div>
+          <div class="tarjeta kpi"><div class="v">${anio > 0 ? dec(anio, 1) : "–"}</div><div class="t">L/100 km último año</div></div>
+          <div class="tarjeta kpi"><div class="v">${km(mes[0])} L</div><div class="t">este mes · ${dec(mes[1], 2)} €</div></div>
+          <div class="tarjeta kpi"><div class="v">${kmActual(id) > 0 ? km(kmActual(id)) : "–"}</div><div class="t">km actuales</div></div>
+        </div>
+        <button class="btn" style="margin-top:12px" onclick="apuntarMant('${esc(id)}')">Apuntar mantenimiento</button></div></div>
+    <h2>Avisos</h2>${avisos(c).map(a => `<div class="aviso ${a.nivel >= 1 ? "n" + a.nivel : ""}"><span class="punto" style="background:${a.nivel === 2 ? "var(--rojo)" : a.nivel === 1 ? "var(--naranja)" : a.nivel === 0 ? "var(--verde)" : "var(--gris-claro)"}"></span><div><div class="que">${esc(a.titulo)}</div><div class="det">${esc(a.detalle)}</div></div><div class="res">${esc(a.resumen)}</div></div>`).join("")}
+    <h2>Repostajes (${reps.length})</h2>
+    ${reps.length ? `<table>${cabRepostajes(false)}${reps.slice(0, 30).map(r => filaRepostaje(r, false)).join("")}</table>${reps.length > 30 ? `<p class="leyenda">Se ven los 30 últimos. El resto, en la pestaña Repostajes.</p>` : ""}${leyenda}` : '<div class="tarjeta vacio">Sin repostajes.</div>'}
+    <h2>Mantenimiento (${ms.length})</h2>
+    ${ms.length ? `<table>${cabMant(false)}${ms.map(m => filaMant(m, false)).join("")}</table>` : '<div class="tarjeta vacio">Todavía no hay nada apuntado.</div>'}`;
+}
+let filtroRep = { v: "", anio: "" }, filtroMant = "";
+function pRepostajes() {
+  const anios = [...new Set(datos.repostajes.map(r => String(r.fecha).split("/")[2]).filter(Boolean))].sort().reverse();
+  let l = ordenar(datos.repostajes.filter(r => (!filtroRep.v || r.camionId === filtroRep.v) && (!filtroRep.anio || String(r.fecha).endsWith("/" + filtroRep.anio))));
+  const litros = l.reduce((s, r) => s + r.litros, 0), euros = l.reduce((s, r) => s + (r.importe > 0 ? r.importe : r.litros * r.precio), 0);
+  return `<h1>Repostajes</h1><p class="sub">${l.length} repostajes · ${km(litros)} litros · ${dec(euros, 2)} €</p>
+    <div class="filtros"><select onchange="filtroRep.v=this.value;pintar()"><option value="">Todos los vehículos</option>${activos().map(c => `<option value="${esc(c.id)}" ${filtroRep.v === c.id ? "selected" : ""}>${esc(nombreV(c))}</option>`).join("")}</select>
+      <select onchange="filtroRep.anio=this.value;pintar()"><option value="">Todos los años</option>${anios.map(a => `<option ${filtroRep.anio === a ? "selected" : ""}>${a}</option>`).join("")}</select></div>
+    ${l.length ? `<table>${cabRepostajes(true)}${l.slice(0, 300).map(r => filaRepostaje(r, true)).join("")}</table>${l.length > 300 ? '<p class="leyenda">Se ven los 300 últimos. Filtra por vehículo o año para ver los demás.</p>' : ""}${leyenda}` : '<div class="tarjeta vacio">No hay repostajes con ese filtro.</div>'}`;
+}
+function pMant() {
+  const l = mantDe(filtroMant);
+  return `<h1>Mantenimiento</h1><p class="sub">Aceite, ruedas, averías, ITV, tacógrafo y seguro de todos los vehículos.</p>
+    <div class="filtros"><select onchange="filtroMant=this.value;pintar()"><option value="">Todos los vehículos</option>${activos().map(c => `<option value="${esc(c.id)}" ${filtroMant === c.id ? "selected" : ""}>${esc(nombreV(c))}</option>`).join("")}</select>
+      <button class="btn" onclick="apuntarMant(filtroMant)">Apuntar mantenimiento</button></div>
+    ${l.length ? `<table>${cabMant(true)}${l.map(m => filaMant(m, true)).join("")}</table>` : '<div class="tarjeta vacio">Todavía no hay nada apuntado.</div>'}`;
+}
+function pAjustes(primeraVez) {
+  return `<h1>Ajustes</h1>${primeraVez ? '<p class="sub">Primero, dinos quién eres: tu nombre irá en todo lo que apuntes.</p>' : '<p class="sub">Se guardan en este ordenador.</p>'}
+    <div class="tarjeta" style="max-width:620px">
+      <label>Tu nombre</label><input id="aNombre" style="width:100%" value="${esc(cfg.get("nombre", ""))}" placeholder="Por ejemplo: Fernando">
+      <label>Enlace de la hoja compartida</label><input id="aHoja" style="width:100%" value="${esc("https://docs.google.com/spreadsheets/d/" + cfg.get("hoja", HOJA_POR_DEFECTO))}">
+      <div class="nota">La misma hoja que usan los móviles (en la app: Ajustes → Hoja compartida).</div>
+      <label>Correo de Evernote</label><input id="aEver" style="width:100%" value="${esc(cfg.get("evernote", EVERNOTE_POR_DEFECTO))}">
+      <div class="nota">Los mantenimientos se mandan aquí, a la libreta «${LIBRETA_MANT}».</div>
+      <div style="margin-top:20px;display:flex;gap:10px"><button class="btn" onclick="guardarAjustes()">Guardar</button>
+      ${token ? '<button class="btn borde" onclick="salir()">Desconectar Google</button>' : ""}</div>
+    </div>`;
+}
+function guardarAjustes() {
+  const n = $("#aNombre").value.trim(); if (!n) { toast("Pon tu nombre"); return; }
+  const m = $("#aHoja").value.match(/\/spreadsheets\/d\/([a-zA-Z0-9_-]{20,})/) || $("#aHoja").value.trim().match(/^([a-zA-Z0-9_-]{20,})$/);
+  if (!m) { toast("Ese enlace no es de una hoja de Google"); return; }
+  const cambia = m[1] !== cfg.get("hoja", HOJA_POR_DEFECTO);
+  cfg.set("nombre", n); cfg.set("hoja", m[1]); cfg.set("evernote", $("#aEver").value.trim() || EVERNOTE_POR_DEFECTO);
+  pintarCuenta(); toast("Guardado"); vista = "inicio";
+  if (token && (cambia || !datos)) cargar(); else pintar();
+}
+function salir() { if (token) google.accounts.oauth2.revoke(token, () => {}); token = null; datos = null; cfg.set("conectado", ""); pintarCuenta(); ir("inicio"); }
+
+// ---------- Ventanas ----------
+function modal(html) { const f = document.createElement("div"); f.className = "modal-fondo"; f.innerHTML = `<div class="modal">${html}</div>`; f.addEventListener("mousedown", e => { if (e.target === f) f.remove(); }); document.body.appendChild(f); return f; }
+function cerrar() { document.querySelectorAll(".modal-fondo").forEach(x => x.remove()); }
+
+function editarRepostaje(fila) {
+  const r = datos.repostajes.find(x => x.fila === fila); if (!r) return; const c = camion(r.camionId);
+  modal(`<h3>Corregir repostaje</h3><div class="nota">${esc(c ? nombreV(c) : "")} · ${esc(r.fecha)}${r.quien ? " · lo apuntó " + esc(r.quien) : ""}${r.origen ? " · " + esc(r.origen) : ""}</div>
+    <div class="fila2"><div><label>Litros</label><input id="eL" style="width:100%" value="${dec(r.litros, 2)}"></div><div><label>Kilómetros</label><input id="eK" style="width:100%" value="${r.km > 0 ? Math.round(r.km) : ""}" placeholder="sin apuntar"></div></div>
+    <label>Precio del litro (€)</label><input id="eP" style="width:100%" value="${r.precio > 0 ? dec(r.precio, 3) : ""}">
+    <div class="acciones"><button class="btn peligro izq" onclick="borrarRepostaje(${fila})">Borrar</button><button class="btn borde" onclick="cerrar()">Cancelar</button><button class="btn" id="eG" onclick="guardarRepostaje(${fila})">Guardar</button></div>`);
+}
+async function guardarRepostaje(fila) {
+  const l = aNumero($("#eL").value), k = aNumero($("#eK").value), p = aNumero($("#eP").value);
+  if (l <= 0) { toast("Faltan los litros"); return; }
+  $("#eG").disabled = true;
+  try {
+    await poner(`Repostajes!E${fila}:H${fila}`, [k > 0 ? k : "", l, p > 0 ? p : "", p > 0 ? Math.round(l * p * 100) / 100 : ""]);
+    cerrar(); toast("Repostaje corregido"); await cargar();
+  } catch (e) { $("#eG").disabled = false; toast("No se ha podido guardar: " + e.message); }
+}
+async function borrarRepostaje(fila) {
+  const r = datos.repostajes.find(x => x.fila === fila);
+  if (!confirm(`¿Borrar el repostaje del ${r.fecha} (${dec(r.litros, 2)} L)? No se puede deshacer.`)) return;
+  try { await poner(`Repostajes!A${fila}:L${fila}`, Array(12).fill("")); cerrar(); toast("Repostaje borrado"); await cargar(); }
+  catch (e) { toast("No se ha podido borrar: " + e.message); }
+}
+
+let fm = {};
+function apuntarMant(id) {
+  fm = { id: id || (activos()[0] || {}).id, tipo: "Aceite", archivo: null };
+  const f = modal(`<h3>Apuntar mantenimiento</h3><div class="nota">Va a la hoja compartida y a Evernote («${LIBRETA_MANT}») con tu nombre.</div>
+    <label>Vehículo</label><select id="mV" style="width:100%">${activos().map(c => `<option value="${esc(c.id)}" ${c.id === fm.id ? "selected" : ""}>${esc(nombreV(c))} · ${esc(c.matricula)}</option>`).join("")}</select>
+    <label>¿Qué se ha hecho?</label><div class="tipos" id="mT">${TIPOS.map(t => `<button type="button" data-t="${t}" class="${t === fm.tipo ? "sel" : ""}">${t}</button>`).join("")}</div>
+    <div class="fila2"><div><label>Fecha</label><input id="mF" type="date" style="width:100%" value="${aInputFecha(hoy())}"></div><div><label>Kilómetros</label><input id="mK" style="width:100%"></div></div>
+    <div id="mAceite"><label>¿Próximo cambio dentro de cuántos km?</label><input id="mP" style="width:100%" placeholder="Por ejemplo: 30000"></div>
+    <div id="mCad"><label id="mCadT">Nueva fecha de caducidad</label><input id="mC" type="date" style="width:100%"><div class="nota">Os avisará a todos un mes y una semana antes.</div></div>
+    <div id="mSeg" class="fila2"><div><label>Compañía</label><input id="mCia" style="width:100%"></div><div><label>Nº de póliza</label><input id="mPol" style="width:100%"></div></div>
+    <label>Descripción</label><input id="mD" style="width:100%" placeholder="Opcional">
+    <div class="fila2"><div><label>Coste (€)</label><input id="mCo" style="width:100%" placeholder="Opcional"></div>
+      <div><label id="mArT">Factura (PDF o foto)</label><input id="mAr" type="file" accept="application/pdf,image/*" style="width:100%;padding:6px"></div></div>
+    <div class="acciones"><button class="btn borde" onclick="cerrar()">Cancelar</button><button class="btn" id="mG" onclick="guardarMant()">Guardar y enviar</button></div>`);
+  f.querySelectorAll("#mT button").forEach(b => b.onclick = () => { fm.tipo = b.dataset.t; f.querySelectorAll("#mT button").forEach(x => x.classList.toggle("sel", x === b)); formMant(); });
+  $("#mV").onchange = () => { fm.id = $("#mV").value; formMant(); };
+  formMant();
+}
+function formMant() {
+  const c = camion(fm.id); const t = fm.tipo, seg = t === "Seguro", cad = ["ITV", "Tacógrafo", "Seguro"].includes(t);
+  $("#mK").placeholder = c && kmActual(c.id) > 0 ? "Últimos: " + km(kmActual(c.id)) : "";
+  $("#mAceite").style.display = t === "Aceite" ? "" : "none";
+  $("#mCad").style.display = cad ? "" : "none";
+  $("#mSeg").style.display = seg ? "" : "none";
+  $("#mCadT").textContent = seg ? "¿Hasta cuándo cubre el seguro?" : "Nueva fecha de caducidad " + (t === "ITV" ? "de la ITV" : "del tacógrafo");
+  $("#mArT").textContent = seg ? "Póliza (PDF o foto)" : "Factura (PDF o foto)";
+  if (seg && c) { if (!$("#mCia").value) $("#mCia").value = c.seguroCia; if (!$("#mPol").value) $("#mPol").value = c.poliza; }
+}
+async function guardarMant() {
+  const c = camion($("#mV").value), t = fm.tipo; if (!c) return;
+  const fec = deInputFecha($("#mF").value); if (!fechaValida(fec)) { toast("Pon la fecha"); return; }
+  const k = aNumero($("#mK").value); let dato = "";
+  if (t === "Aceite") { const p = aNumero($("#mP").value); if (p > 0) { if (k <= 0) { toast("Pon los kilómetros para calcular el próximo cambio"); return; } dato = String(Math.round(k + p)); } }
+  else if (["ITV", "Tacógrafo", "Seguro"].includes(t)) { dato = deInputFecha($("#mC").value); if (!fechaValida(dato)) { toast("Pon la nueva fecha de caducidad"); return; } }
+  const seg = t === "Seguro", ci = seg ? $("#mCia").value.trim() : "", po = seg ? $("#mPol").value.trim() : "";
+  const d = $("#mD").value.trim(), cst = aNumero($("#mCo").value), nombre = cfg.get("nombre", "");
+  const archivo = $("#mAr").files[0] || null;
+  if (archivo && archivo.size > 20 * 1024 * 1024) { toast("El archivo es demasiado grande (máximo 20 MB)"); return; }
+  $("#mG").disabled = true; $("#mG").textContent = "Guardando…";
+  try {
+    // 1. Hoja compartida (lo mismo que hace la app del móvil)
+    await anadir("Mantenimiento", [fec, c.id, c.matricula, t, k, d, cst, nombre, dato]);
+    if (dato) {
+      const col = t === "Aceite" ? "G" : t === "ITV" ? "E" : t === "Tacógrafo" ? "F" : null;
+      if (col) await poner(`Camiones!${col}${c.fila}`, [t === "Aceite" ? aNumero(dato) : dato]);
+      if (seg) await poner(`Camiones!I${c.fila}:K${c.fila}`, [dato, ci, po]);
+    }
+    // 2. Evernote
+    const ahora = new Date();
+    const asunto = ("Mantenimiento " + nombreV(c) + " " + c.matricula + " - " + t + (ci ? " " + ci : "") + (d ? " " + d : "")).replace(/[@#]/g, "") + " @" + LIBRETA_MANT;
+    let cuerpo = `Enviado por: ${nombre}\nVehículo: ${nombreV(c)} (${c.matricula})\nQué: ${t}\nFecha: ${fec}\n`;
+    if (k > 0) cuerpo += `Kilómetros: ${km(k)}\n`;
+    if (d) cuerpo += `Descripción: ${d}\n`;
+    if (cst > 0) cuerpo += `Coste: ${dec(cst, 2)} €\n`;
+    if (t === "Aceite" && dato) cuerpo += `Próximo cambio: a los ${km(+dato)} km\n`;
+    if (ci) cuerpo += `Compañía: ${ci}\n`;
+    if (po) cuerpo += `Nº de póliza: ${po}\n`;
+    if (seg) cuerpo += `Seguro válido hasta: ${dato}\n`; else if (t === "ITV" || t === "Tacógrafo") cuerpo += `Nueva caducidad: ${dato}\n`;
+    cuerpo += `Enviado el ${hoy()} ${String(ahora.getHours()).padStart(2, "0")}:${String(ahora.getMinutes()).padStart(2, "0")} (desde el ordenador)\n`;
+    let enviado = true;
+    try { await enviarCorreo(cfg.get("evernote", EVERNOTE_POR_DEFECTO), asunto, cuerpo, archivo); }
+    catch (e) { enviado = false; toast("Guardado en la hoja, pero no se pudo mandar a Evernote: " + e.message); }
+    cerrar(); if (enviado) toast("Mantenimiento guardado y enviado a Evernote");
+    await cargar();
+  } catch (e) { $("#mG").disabled = false; $("#mG").textContent = "Guardar y enviar"; toast("No se ha podido guardar: " + e.message); }
+}
+
+// ---------- Correo por Gmail (a la dirección de Evernote) ----------
+function b64Bytes(bytes) { let s = ""; for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000)); return btoa(s); }
+const b64Texto = t => b64Bytes(new TextEncoder().encode(t));
+const enLineas = s => s.replace(/.{1,76}/g, "$&\r\n");
+async function enviarCorreo(para, asunto, cuerpo, archivo) {
+  const limite = "gm" + Math.random().toString(36).slice(2);
+  let m = `To: ${para}\r\nSubject: =?UTF-8?B?${b64Texto(asunto)}?=\r\nMIME-Version: 1.0\r\nContent-Type: multipart/mixed; boundary="${limite}"\r\n\r\n`;
+  m += `--${limite}\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n${enLineas(b64Texto(cuerpo))}`;
+  if (archivo) {
+    const bytes = new Uint8Array(await archivo.arrayBuffer());
+    const nombre = archivo.name.replace(/[^\w.\- ]/g, "_");
+    m += `--${limite}\r\nContent-Type: ${archivo.type || "application/octet-stream"}; name="${nombre}"\r\nContent-Disposition: attachment; filename="${nombre}"\r\nContent-Transfer-Encoding: base64\r\n\r\n${enLineas(b64Bytes(bytes))}`;
+  }
+  m += `--${limite}--\r\n`;
+  const raw = b64Bytes(new TextEncoder().encode(m)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  await api("https://gmail.googleapis.com/gmail/v1/users/me/messages/send", { method: "POST", body: JSON.stringify({ raw }) });
+}
+
+pintar();
+iniciarGoogle();
+</script>
+</body>
+</html>
